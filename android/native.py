@@ -1,0 +1,127 @@
+from dex import Dex
+D=Dex()
+pkg='com.saxonlamburt.luminastudio'
+def obj(n):return 'L'+n.replace('.','/')+';'
+A=obj(pkg+'.MainActivity'); C=obj(pkg+'.StudioClient')
+def android(n):return obj('android.'+n)
+Act=android('app.Activity');Ctx=android('content.Context');Bundle=android('os.Bundle')
+Manager=android('hardware.SensorManager');Listener=android('hardware.SensorEventListener')
+Sensor=android('hardware.Sensor'); Event=android('hardware.SensorEvent')
+Web=android('webkit.WebView');Settings=android('webkit.WebSettings');Chrome=android('webkit.WebChromeClient')
+Callback=android('webkit.ValueCallback');Prompt=android('webkit.JsPromptResult')
+Str=obj('java.lang.String');Buf=obj('java.lang.StringBuilder')
+Intent=android('content.Intent'); Uri=android('net.Uri');Resolver=android('content.ContentResolver');Out=obj('java.io.OutputStream')
+V='V';I='I';Z='Z'
+D.cls(A,Act);D.cls(C,Chrome)
+for owner,base in [(A,Act),(C,Chrome)]:
+ m=D.define(owner,'<init>',V);m.call('d',[m.p],base,'<init>',V);m.end()
+m=D.define(A,'onCreate',V,Bundle);p=m.p
+m.call('super',[p,p+1],Act,'onCreate',V,Bundle)
+m.new(0,Web);m.call('d',[0,p],Web,'<init>',V,Ctx)
+m.put(0,p,A,'wv',Web)
+m.call('v',[0],Web,'getSettings',Settings,to=1)
+m.const(2,1);m.call('v',[1,2],Settings,'setJavaScriptEnabled',V,Z)
+m.call('v',[1,2],Settings,'setDomStorageEnabled',V,Z)
+m.call('v',[1,2],Settings,'setBlockNetworkLoads',V,Z)
+m.call('v',[0,2],android('view.View'),'setKeepScreenOn',V,Z)
+m.const(2,0)
+for op in ['setAllowFileAccess','setAllowFileAccessFromFileURLs','setAllowUniversalAccessFromFileURLs']:
+ m.call('v',[1,2],Settings,op,V,Z)
+m.new(3,C);m.call('d',[3],C,'<init>',V)
+m.put(p,3,C,'owner',A);m.call('v',[0,3],Web,'setWebChromeClient',V,Chrome)
+m.call('v',[p,0],Act,'setContentView',V,android('view.View'))
+m.str(1,'file:///android_asset/index.html')
+m.call('v',[0,1],Web,'loadUrl',V,Str);m.end()
+
+def js(m,p,text):
+ m.get(0,p,A,'wv',Web);m.str(1,text);m.const(2,0)
+ m.call('v',[0,1,2],Web,'evaluateJavascript',V,Str,Callback)
+
+Params=android('webkit.WebChromeClient$FileChooserParams')
+Obj=obj('java.lang.Object')
+Req=android('webkit.PermissionRequest')
+Strings='[Ljava/lang/String;'
+m=D.define(C,'onShowFileChooser',Z,Web,Callback,Params);p=m.p
+m.get(0,p,C,'owner',A)
+m.label('try')
+m.call('v',[p+3],Params,'createIntent',Intent,to=1)
+m.put(p+2,0,A,'picker',Callback)
+m.const(2,72);m.call('v',[0,1,2],Act,'startActivityForResult',V,Intent,I)
+m.label('ok');m.const(0,1);m.emit(0x0f)
+m.label('catch');m.emit(0x0d);m.const(0,0);m.emit(0x0f);m.catch('try','ok','catch')
+def permission(m,a,r):
+ m.str(1,'android.permission.CAMERA')
+ m.call('v',[a,1],Ctx,'checkSelfPermission',I,Str,to=2)
+def grant(m,r):
+ m.str(3,'android.webkit.resource.VIDEO_CAPTURE')
+ m.emit(0x1024,D.typ(Strings),3,0x040c)
+ m.call('v',[r,4],Req,'grant',V,Strings)
+m=D.define(C,'onPermissionRequest',V,Req);p=m.p
+m.get(0,p,C,'owner',A)
+m.get(5,0,A,'wv',Web);m.call('v',[5],Web,'getUrl',Str,to=6)
+m.str(7,'file:///android_asset/index.html');m.call('v',[7,6],Str,'equals',Z,Obj,to=8);m.z(8,'deny')
+permission(m,0,p+1);m.nz(2,'ask');grant(m,p+1);m.end()
+m.label('ask');m.put(p+1,0,A,'pending',Req)
+m.emit(0x1024,D.typ(Strings),1,0x040c)
+m.const(2,73);m.call('v',[0,4,2],Act,'requestPermissions',V,Strings,I);m.end()
+m.label('deny');m.call('v',[p+1],Req,'deny',V);m.end()
+m=D.define(C,'onPermissionRequestCanceled',V,Req);p=m.p
+m.get(0,p,C,'owner',A);m.const(1,0);m.put(1,0,A,'pending',Req);m.end()
+m=D.define(A,'onRequestPermissionsResult',V,I,Strings,'[I');p=m.p
+m.get(5,p,A,'pending',Req);m.z(5,'end');m.const(0,0);m.put(0,p,A,'pending',Req)
+permission(m,p,5);m.nz(2,'deny');grant(m,5);m.end()
+m.label('deny');m.call('v',[5],Req,'deny',V);m.label('end');m.end()
+# Only three commands from the internal asset are permitted. No storage permission.
+m=D.define(C,'onJsPrompt',Z,Web,Str,Str,Str,Prompt);p=m.p
+m.label('try')
+def guard(reg,s,otherwise):
+ m.str(6,s);m.call('v',[6,reg],Str,'equals',Z,obj('java.lang.Object'),to=7);m.z(7,otherwise)
+guard(p+2,'file:///android_asset/index.html','bad')
+m.get(0,p,C,'owner',A)
+guard(p+3,'studio:begin','part')
+m.new(1,Buf);m.call('d',[1],Buf,'<init>',V);m.put(1,0,A,'csv',Buf);m.goto('ok')
+m.label('part');m.get(1,0,A,'csv',Buf);m.z(1,'bad')
+guard(p+3,'studio:chunk','save')
+m.call('v',[1,p+4],Buf,'append',Buf,Str);m.goto('ok')
+m.label('save');guard(p+3,'studio:save','bad')
+m.new(2,Intent);m.str(3,'android.intent.action.CREATE_DOCUMENT')
+m.call('d',[2,3],Intent,'<init>',V,Str)
+m.str(3,'android.intent.category.OPENABLE');m.call('v',[2,3],Intent,'addCategory',Intent,Str)
+m.str(3,'image/png')
+m.str(4,'.jpg');m.call('v',[p+4,4],Str,'endsWith',Z,Str,to=5);m.z(5,'cube');m.str(3,'image/jpeg')
+m.label('cube');m.str(4,'.cube');m.call('v',[p+4,4],Str,'endsWith',Z,Str,to=5);m.z(5,'mime');m.str(3,'application/octet-stream')
+m.label('mime');m.call('v',[2,3],Intent,'setType',Intent,Str)
+m.str(3,'android.intent.extra.TITLE');m.call('v',[2,3,p+4],Intent,'putExtra',Intent,Str,Str)
+m.const(4,71);m.call('v',[0,2,4],Act,'startActivityForResult',V,Intent,I)
+m.label('ok');m.str(5,'ok');m.goto('confirm')
+m.label('catch');m.emit(0x0d)
+m.label('bad');m.str(5,'error')
+m.label('confirm');m.call('v',[p+5,5],Prompt,'confirm',V,Str)
+m.const(0,1);m.emit(0x0f)
+m.catch('try','ok','catch')
+
+m=D.define(A,'onActivityResult',V,I,I,Intent);p=m.p
+m.call('super',[p,p+1,p+2,p+3],Act,'onActivityResult',V,I,I,Intent)
+m.const(0,72);m.branch(0x33+((p+1)<<8),'export')
+m.get(1,p,A,'picker',Callback);m.z(1,'return')
+m.const(0,0);m.put(0,p,A,'picker',Callback)
+m.call('s',[p+2,p+3],Params,'parseResult','['+Uri,I,Intent,to=2)
+m.call('i',[1,2],Callback,'onReceiveValue',V,Obj);m.end()
+m.label('export');m.const(0,71);m.branch(0x33+((p+1)<<8),'return')
+m.const(0,-1);m.branch(0x33+((p+2)<<8),'cancel');m.z(p+3,'cancel')
+m.label('try');m.get(4,p,A,'csv',Buf);m.z(4,'error')
+m.call('v',[p+3],Intent,'getData',Uri,to=0);m.z(0,'error')
+m.call('v',[p],Ctx,'getContentResolver',Resolver,to=1)
+m.call('v',[1,0],Resolver,'openOutputStream',Out,Uri,to=2);m.z(2,'error')
+m.call('v',[4],Buf,'toString',Str,to=3);m.const(5,0)
+m.call('s',[3,5],android('util.Base64'),'decode','[B',Str,I,to=3)
+m.call('v',[2,3],Out,'write',V,'[B');m.call('v',[2],Out,'close',V)
+m.label('success');js(m,p,'window.exported&&window.exported(1)');m.goto('clear')
+m.label('cancel');js(m,p,'window.exported&&window.exported(0)');m.goto('clear')
+m.label('catch');m.emit(0x0d)
+m.label('error');js(m,p,'window.exported&&window.exported(-1)')
+m.label('clear');m.const(0,0);m.put(0,p,A,'csv',Buf)
+m.label('return');m.end();m.catch('try','success','catch')
+if __name__=='__main__':
+ from pathlib import Path
+ Path('classes.dex').write_bytes(D.build())
