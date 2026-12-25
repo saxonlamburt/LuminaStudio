@@ -1,5 +1,14 @@
 # 棱光影室 · Lumina Studio Pro
 
+## Lumina Studio Pro 2.0 试用版
+
+[下载 Android APK](https://github.com/saxonlamburt/LuminaStudio/raw/main/LuminaStudioPro-2.0.apk) · [下载完整源码 ZIP](https://github.com/saxonlamburt/LuminaStudio/raw/main/LuminaStudioPro-2.0-source.zip)
+
+2.0 支持原图尺寸导出、曲线与直方图、局部蒙版、双指缩放、工程自动保存和批量调色。大图处理受设备内存限制。解压后请查看包内 README.md 了解构建步骤。
+
+此处保留 2.0 原包，编辑器仍显示“轻颜工坊”。根目录网页与 android/ 保留棱光影室 1.0。安装前请备份作品，未验证覆盖安装。
+
+
 
 ## Android 试用版
 
