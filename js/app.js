@@ -1,5 +1,5 @@
 /**
- * 轻颜工坊 · Lumina Studio Pro
+ * 棱光影室 · Lumina Studio Pro
  * 纯原生 HTML5 Canvas 分层渲染引擎：
  * 1. 内置高分辨率艺术人像示例画布 / 本地照片 / 实时美颜自拍
  * 2. 9 款轻颜风格滤镜 + 标准 .cube 3D/1D LUT 调色
