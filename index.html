@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>轻颜工坊 · Lumina Studio Pro</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="icon.png" alt="">
+        <div>
+          <div class="brand-title">轻颜工坊 · Lumina Studio Pro</div>
+          <div class="brand-sub">3D LUT · 肤色美颜 · 液化微调 · 美妆笔刷 · 矢量妆容贴纸</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <input type="file" id="photoFileInput" accept="image/*" hidden />
+        <button class="btn" id="btnUpload">上传照片</button>
+        <button class="btn" id="btnSelfie">美颜自拍</button>
+        <button class="btn btn-ghost" id="btnDemo">示例人像</button>
+        <button class="btn btn-ghost" id="btnUndo" disabled>撤销</button>
+        <button class="btn btn-ghost" id="btnRedo" disabled>重做</button>
+        <button class="btn btn-ghost" id="btnResetAll">重置</button>
+        <select id="exportFormat" class="select-input" title="导出格式">
+          <option value="png">PNG 无损</option>
+          <option value="jpeg">JPG 高清</option>
+        </select>
+        <button class="btn btn-primary" id="btnExport">导出作品</button>
+      </div>
+    </header>
+
+    <!-- 主工作区 -->
+    <main class="workspace">
+      <!-- 左侧导航栏 -->
+      <nav class="nav-rail">
+        <button class="nav-item active" data-tab="filter"><span class="icon">🎨</span><span>滤镜LUT</span></button>
+        <button class="nav-item" data-tab="beauty"><span class="icon">✨</span><span>美颜</span></button>
+        <button class="nav-item" data-tab="liquify"><span class="icon">💧</span><span>液化</span></button>
+        <button class="nav-item" data-tab="makeup"><span class="icon">💄</span><span>美妆笔刷</span></button>
+        <button class="nav-item" data-tab="sticker"><span class="icon">💎</span><span>妆容贴纸</span></button>
+        <button class="nav-item" data-tab="adjust"><span class="icon">🎚️</span><span>调色</span></button>
+        <button class="nav-item" data-tab="frame"><span class="icon">🖼️</span><span>画框</span></button>
+      </nav>
+
+      <!-- 中央画布舞台 -->
+      <section class="stage-wrap">
+        <div class="stage-badge" id="stageBadge">滤镜 &amp; 3D LUT 调色模式</div>
+        <div class="canvas-container">
+          <canvas id="mainCanvas"></canvas>
+        </div>
+        <div class="stage-floating-tools"><span id="dimensions"></span>
+          <button class="btn btn-sm btn-ghost" id="btnCompare">按住对比原图</button>
+        </div>
+        <div class="drop-overlay" id="dropOverlay">
+          <div style="font-size:28px;">📥</div>
+          <div style="font-weight:700;font-size:15px;">松开鼠标即可导入</div>
+          <div style="font-size:12px;color:#8B949E;">支持 JPG / PNG / WebP 照片，或标准 .cube 3D LUT 调色文件</div>
+        </div>
+      </section>
+
+      <!-- 右侧参数检查器 -->
+      <aside class="inspector">
+        <!-- 1. 滤镜 & 3D LUT -->
+        <div class="panel-section active" id="panel-filter">
+          <div class="section-header">
+            <span class="section-title">质感风格滤镜</span>
+          </div>
+          <div class="card">
+            <div class="preset-grid" id="filterGrid"></div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>滤镜强度</span><span class="slider-val" id="val_filterStrength">80%</span></div>
+              <input type="range" id="filterStrength" min="0" max="100" value="80" />
+            </div>
+          </div>
+
+          <div class="section-header">
+            <span class="section-title">3D LUT (.cube) 调色引擎</span>
+            <button class="btn btn-sm btn-ghost" id="btnDownloadSampleLut">下载示例 .cube</button>
+          </div>
+          <div class="card">
+            <input type="file" id="lutFileInput" accept=".cube,.txt" hidden />
+            <div class="lut-dropzone" id="lutDropzone">
+              <div style="font-weight:600;font-size:12.5px;margin-bottom:4px;">点击导入或直接拖入 .cube 文件</div>
+              <div class="lut-meta">支持标准 1D / 3D LUT（三线性插值）</div>
+              <div id="customLutStatus" aria-live="polite"></div>
+            </div>
+            <div class="card-label">内置电影感 3D LUT 预设</div>
+            <div class="preset-grid-2" id="lutGrid"></div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>LUT 融合强度</span><span class="slider-val" id="val_lutStrength">75%</span></div>
+              <input type="range" id="lutStrength" min="0" max="100" value="75" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 肤色感知美颜 -->
+        <div class="panel-section" id="panel-beauty">
+          <div class="section-header"><span class="section-title">肤色感知美颜</span></div>
+          <div class="card">
+            <div class="slider-row">
+              <div class="slider-meta"><span>保边磨皮</span><span class="slider-val" id="val_beautySmooth">25</span></div>
+              <input type="range" id="beautySmooth" min="0" max="100" value="25" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>冷白提亮</span><span class="slider-val" id="val_beautyWhiten">18</span></div>
+              <input type="range" id="beautyWhiten" min="0" max="100" value="18" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>红润气色</span><span class="slider-val" id="val_beautyRosy">12</span></div>
+              <input type="range" id="beautyRosy" min="0" max="100" value="12" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>清晰锐化</span><span class="slider-val" id="val_beautySharpen">10</span></div>
+              <input type="range" id="beautySharpen" min="0" max="100" value="10" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 交互式液化 -->
+        <div class="panel-section" id="panel-liquify">
+          <div class="section-header">
+            <span class="section-title">交互式液化微调</span>
+            <button class="btn btn-sm btn-danger" id="btnResetLiquify">重置液化</button>
+          </div>
+          <div class="card">
+            <div class="card-label">笔刷模式</div>
+            <div class="preset-grid">
+              <button class="preset-chip active" data-liquify-mode="push"><span class="preset-name">瘦脸推拉</span></button>
+              <button class="preset-chip" data-liquify-mode="bloat"><span class="preset-name">大眼膨胀</span></button>
+              <button class="preset-chip" data-liquify-mode="pinch"><span class="preset-name">局部收紧</span></button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>画笔范围</span><span class="slider-val" id="val_liquifySize">68px</span></div>
+              <input type="range" id="liquifySize" min="20" max="160" value="68" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>变形力度</span><span class="slider-val" id="val_liquifyStrength">42%</span></div>
+              <input type="range" id="liquifyStrength" min="10" max="100" value="42" />
+            </div>
+            <div class="lut-meta">提示：直接在画布上按住拖动（推拉）或点按（大眼/收紧）即可实时微调五官轮廓。</div>
+          </div>
+        </div>
+
+        <!-- 4. 美妆笔刷 -->
+        <div class="panel-section" id="panel-makeup">
+          <div class="section-header">
+            <span class="section-title">交互式美妆笔刷</span>
+            <button class="btn btn-sm btn-danger" id="btnClearMakeup">清空美妆层</button>
+          </div>
+          <div class="card">
+            <div class="card-label">美妆工具（独立图层混合）</div>
+            <div class="preset-grid">
+              <button class="preset-chip active" data-makeup-tool="blush"><span class="preset-name">腮红</span></button>
+              <button class="preset-chip" data-makeup-tool="highlight"><span class="preset-name">星河高光</span></button>
+              <button class="preset-chip" data-makeup-tool="contour"><span class="preset-name">立体修容</span></button>
+              <button class="preset-chip" data-makeup-tool="lip"><span class="preset-name">柔雾唇釉</span></button>
+              <button class="preset-chip" data-makeup-tool="eraser"><span class="preset-name">美妆橡皮擦</span></button>
+            </div>
+            <div class="card-label">腮红 / 唇釉色号</div>
+            <div class="color-dots" id="makeupColorDots">
+              <input type="color" id="makeupCustomColor" class="color-picker-input" value="#F472B6" title="自定义颜色" />
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="chkGlitter" checked />
+              <span>高光叠加星河碎钻闪粉粒子</span>
+            </label>
+            <div class="slider-row">
+              <div class="slider-meta"><span>笔刷大小</span><span class="slider-val" id="val_makeupSize">46px</span></div>
+              <input type="range" id="makeupSize" min="12" max="140" value="46" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>显色浓度</span><span class="slider-val" id="val_makeupOpacity">42%</span></div>
+              <input type="range" id="makeupOpacity" min="10" max="100" value="42" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 14 款人像妆容贴纸 -->
+        <div class="panel-section" id="panel-sticker">
+          <div class="section-header"><span class="section-title">纯矢量人像妆容贴纸 (14款)</span></div>
+
+          <div class="card" id="selectedStickerBox" style="display:none;">
+            <div class="card-label">当前选中贴纸控制</div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>不透明度</span><span class="slider-val" id="valStickerOpacity">95%</span></div>
+              <input type="range" id="stickerOpacity" min="10" max="100" value="95" />
+            </div>
+            <div class="row-between">
+              <span style="font-size:12px;color:#C9D1D9;">混合模式</span>
+              <select id="stickerBlend" class="select-input">
+                <option value="source-over">正常</option>
+                <option value="screen">滤色（适合星钻）</option>
+                <option value="soft-light">柔光（自然融合）</option>
+                <option value="multiply">正片叠底</option>
+              </select>
+            </div>
+            <div class="row-between">
+              <button class="btn btn-sm" id="btnStickerFlip">水平翻转</button>
+              <button class="btn btn-sm" id="btnStickerTop">置顶图层</button>
+              <button class="btn btn-sm btn-danger" id="btnStickerDelete">删除</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">眼妆星钻 (7款)</div>
+            <div class="sticker-grid" id="stickerEyeGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">脸颊氛围 (7款)</div>
+            <div class="sticker-grid" id="stickerCheekGrid"></div>
+          </div>
+        </div>
+
+        <!-- 6. 精细调色 -->
+        <div class="panel-section" id="panel-adjust">
+          <div class="section-header"><span class="section-title">精细光影与色彩</span></div>
+          <div class="card">
+            <div class="slider-row"><div class="slider-meta"><span>曝光</span><span class="slider-val" id="val_adjExposure">0</span></div><input type="range" id="adjExposure" min="-50" max="50" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>对比度</span><span class="slider-val" id="val_adjContrast">0</span></div><input type="range" id="adjContrast" min="-50" max="50" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>高光</span><span class="slider-val" id="val_adjHighlights">0</span></div><input type="range" id="adjHighlights" min="-50" max="50" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>阴影</span><span class="slider-val" id="val_adjShadows">0</span></div><input type="range" id="adjShadows" min="-50" max="50" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>饱和度</span><span class="slider-val" id="val_adjSaturation">0</span></div><input type="range" id="adjSaturation" min="-60" max="60" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>色温</span><span class="slider-val" id="val_adjTemp">0</span></div><input type="range" id="adjTemp" min="-50" max="50" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>暗角</span><span class="slider-val" id="val_adjVignette">0</span></div><input type="range" id="adjVignette" min="0" max="100" value="0" /></div>
+            <div class="slider-row"><div class="slider-meta"><span>胶片颗粒</span><span class="slider-val" id="val_adjGrain">0</span></div><input type="range" id="adjGrain" min="0" max="80" value="0" /></div>
+          </div>
+        </div>
+
+        <!-- 7. 美学画框 -->
+        <div class="panel-section" id="panel-frame">
+          <div class="section-header"><span class="section-title">美学画框与胶片水印</span></div>
+          <div class="card">
+            <div class="preset-grid-2">
+              <button class="preset-chip active" data-frame-style="none"><span class="preset-name">无画框</span></button>
+              <button class="preset-chip" data-frame-style="polaroid"><span class="preset-name">拍立得白框</span></button>
+              <button class="preset-chip" data-frame-style="minimal"><span class="preset-name">极简艺术边</span></button>
+              <button class="preset-chip" data-frame-style="cinema"><span class="preset-name">电影宽银幕</span></button>
+              <button class="preset-chip" data-frame-style="magazine"><span class="preset-name">时尚杂志封面</span></button>
+            </div>
+            <label class="switch-label" style="margin-top:6px;">
+              <input type="checkbox" id="chkDateStamp" />
+              <span>叠加复古胶片日期水印 ('26 12 25)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 美颜自拍弹窗 -->
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal-box">
+      <div class="row-between">
+        <span style="font-weight:700;font-size:15px;">实时美颜自拍</span>
+        <select id="cameraFilterSelect" class="select-input">
+          <option value="none">自然原相机</option>
+          <option value="brightness(1.08) contrast(0.95) saturate(1.12)">清透奶油肌</option>
+          <option value="brightness(1.1) saturate(0.88) hue-rotate(-6deg)">冷白日系</option>
+          <option value="contrast(1.12) sepia(0.18) saturate(1.15)">港风胶片</option>
+          <option value="grayscale(1) contrast(1.2)">艺术黑白</option>
+        </select>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline></video>
+      </div>
+      <div class="row-between">
+        <button class="btn" id="btnCloseCamera">取消</button>
+        <button class="btn btn-primary" id="btnSnapPhoto">拍照并导入精修</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="brushCursor"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/lut-engine.js"></script>
+  <script src="js/stickers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
