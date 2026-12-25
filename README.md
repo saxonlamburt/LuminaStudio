@@ -1,4 +1,11 @@
-# 轻颜工坊 · Lumina Studio Pro
+# 棱光影室 · Lumina Studio Pro
+
+
+## Android 试用版
+
+[下载棱光影室 1.0 APK](./LuminaStudio-1.0.apk) · Android 7.0 及以上。导入前可选流畅模式（长边 1400 像素）或精修模式（长边最大 4096 像素）。建议保留原图。
+
+安卓版源码位于 `android/`。安装 Python 3 和 cryptography 后，在该目录运行 `python package_app.py`，安装包会写入仓库根目录。首次构建会在用户主目录的 .lumina 下创建测试签名，使用不同签名无法覆盖安装。请勿提交私钥。
 
 一款零外部依赖的纯原生 HTML5 Canvas 暗色系人像修图与美颜自拍 Web 应用。
 
